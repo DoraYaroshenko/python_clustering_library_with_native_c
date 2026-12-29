@@ -1,0 +1,11 @@
+# C build output
+*.o
+*.so
+/symnmf
+/my_app
+build/
+
+# Python
+venv/
+__pycache__/
+*.pyc

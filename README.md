@@ -1,100 +1,74 @@
-# 🧠 Python Clustering Library with Native C Implementation
+# SymNMF Clustering in C with a Python Interface
 
-A high-performance clustering library that combines Python for usability with a native C implementation for efficient computation.
+Symmetric Non-negative Matrix Factorization (SymNMF) clustering, implemented in
+ANSI C and exposed to Python as a native extension module (Python C API).
+`analysis.py` compares SymNMF with k-means using the silhouette score.
 
-This project implements clustering algorithms with a focus on **performance optimization**, **modular design**, and **clean integration between Python and low-level C code**.
+Software Project course, Tel Aviv University (grade: 100). With Geut Hadadi.
 
----
+## Requirements
 
-## 🚀 Overview
-
-This library provides a Python interface for clustering algorithms whose core computations are implemented in C.
-
-The design follows a common pattern in high-performance data processing systems:  
-- Python handles usability and data processing  
-- C handles computationally intensive operations  
-
-This allows achieving significantly better performance compared to pure Python implementations.
-
----
-
-## ✨ Features
-
-- ⚡ Native C implementation for improved performance  
-- 🐍 Python interface for ease of use and integration  
-- 📊 Support for clustering tasks on large datasets  
-- 🧩 Modular and extensible design  
-- 📈 Evaluation and comparison with reference implementations  
-
----
-
-## 🧠 Key Idea
-
-Clustering algorithms often involve heavy numerical computations (distance calculations, iterations over large datasets).
-
-To improve efficiency:
-- Core algorithm logic is implemented in **C**
-- Python acts as a **wrapper layer**, handling input/output and usability
-
-This approach is widely used in production-grade libraries to balance **performance and developer experience**.
-
----
-
-## 🏗️ Architecture
-
-- Python handles:
-  - Data preprocessing
-  - User interface
-  - Result formatting  
-
-- C handles:
-  - Core clustering computations
-  - Performance-critical loops  
-  - Memory-efficient operations  
-
----
-
-## ⚙️ Tech Stack
-
-- Python  
-- C (native implementation)  
-- NumPy  
-- Pandas  
-- Scikit-learn (for validation and comparison)  
-
----
-
-## 📦 Installation
-
-Clone the repository:
+- Linux with GCC and make
+- Python 3.10 or newer, including its development headers (`python3-dev` on Ubuntu)
+- Python packages:
 
 ```bash
-git clone https://github.com/DoraYaroshenko/python_clustering_library_with_native_c
-cd python_clustering_library_with_native_c
+pip install numpy pandas scikit-learn setuptools
 ```
-## 📊 Evaluation
 
-- The implementation was tested on real datasets using:
-  - NumPy and Pandas for data handling
-  - Scikit-learn for comparison with standard implementations
+## Build
 
-- Focus areas:
-  - Performance improvements
-  - Accuracy validation
-  - Scalability
+```bash
+make            # C program (./symnmf) and Python extension
+make symnmf     # C program only
+make clean      # remove build output
+```
 
-## 🚀 Future Improvements
-- Add support for additional clustering algorithms (e.g., DBSCAN, hierarchical clustering)
-- Improve memory efficiency
-- Add parallelization support
-- Package as a pip-installable library
+## Use
 
-## 💡 Key Takeaways
-- Implemented a clustering algorithm in C for performance optimization
-- Designed a Python interface for usability and flexibility
-- Built a modular system combining low-level efficiency with high-level accessibility
-- Gained experience in bridging Python with native code
+```bash
+./symnmf <goal> <input.txt>                # goal: sym | ddg | norm
+python3 symnmf.py <k> <goal> <input.txt>   # goal: sym | ddg | norm | symnmf
+python3 analysis.py <k> <input.txt>        # silhouette scores: SymNMF and k-means
+```
 
-## 👩‍💻 Author
-- Dora Yaroshenko
-- Geut Hadadi
+| Goal | Output |
+|---|---|
+| `sym` | similarity matrix |
+| `ddg` | diagonal degree matrix |
+| `norm` | normalized similarity matrix |
+| `symnmf` | final factor matrix H (Python only) |
+
+`k` is the number of clusters, with 1 < k < number of points.
+
+The input file has one point per line, with comma-separated coordinates and a
+newline after the last point. For the Python programs, write coordinates with a
+decimal point (`1.0`, not `1`): the extension accepts only floating-point values.
+
+Example:
+
+```bash
+printf '1.0,0.0\n1.1,0.1\n5.0,5.0\n5.1,4.9\n' > points.txt
+./symnmf sym points.txt
+python3 symnmf.py 2 symnmf points.txt
+python3 analysis.py 2 points.txt
+```
+
+## Memory check
+
+Check the C program for memory leaks with Valgrind:
+
+```bash
+valgrind --leak-check=full ./symnmf norm points.txt
+```
+
+## Files
+
+| File | Contents |
+|---|---|
+| `symnmf.c`, `symnmf.h` | core algorithm and the C command-line program |
+| `symnmfmodule.c` | Python C API bindings |
+| `setup.py` | builds the `_symnmf` extension |
+| `symnmf.py` | Python command-line program |
+| `analysis.py` | comparison with k-means |
+| `input_data.txt` | small sample input for the C program |

@@ -82,7 +82,7 @@ void freeDataPoints(dataPoints points)
         int i;
         for (i = 0; i < points.numOfPoints; i++)
         {
-            if (&points.points[i] != NULL)
+            if (points.points[i].coordinates != NULL)
                 freeVector(points.points[i]);
         }
         free(points.points);
